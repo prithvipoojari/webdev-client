@@ -20,6 +20,8 @@ const emptyCourse: Course = {
 
 type CoursesStore = {
   courses: Course[];
+  coursesRevision: number;
+  invalidateCourses: () => void;
   setCourses: (courses: Course[]) => void;
   addCourse: (course: Course) => void;
   deleteCourse: (courseId: string) => void;
@@ -28,6 +30,9 @@ type CoursesStore = {
 
 export const useCoursesStore = create<CoursesStore>((set) => ({
   courses: coursesJson,
+  coursesRevision: 0,
+  invalidateCourses: () =>
+    set((state) => ({ coursesRevision: state.coursesRevision + 1 })),
   setCourses: (courses) => set({ courses }),
   addCourse: (course) =>
     set((state) => ({

@@ -7,7 +7,7 @@ export default function AssignmentItem({
   aid: string;
   title: string;
   details: string;
-  deleteAssignment: (aid: string) => void;
+  deleteAssignment?: (aid: string) => void;
 }) {
   
   return (
@@ -22,15 +22,17 @@ export default function AssignmentItem({
         </Link>
         <div className="mt-1 text-sm text-neutral-600">{details}</div>
       </div>
-      <FaTrash
-        className="ms-auto mt-1 cursor-pointer text-red-600"
-        title="Delete assignment"
-        onClick={() => {
-          if (window.confirm("Are you sure you want to remove this assignment?")) {
-            deleteAssignment(aid);
-          }
-        }}
-      />
+      {deleteAssignment && (
+        <FaTrash
+          className="ms-auto mt-1 cursor-pointer text-red-600"
+          title="Delete assignment"
+          onClick={() => {
+            if (window.confirm("Are you sure you want to remove this assignment?")) {
+              deleteAssignment(aid);
+            }
+          }}
+        />
+      )}
     </li>
   );
 }

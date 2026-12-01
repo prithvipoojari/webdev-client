@@ -7,7 +7,11 @@ import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signup() {
-  const [user, setUser] = useState({ username: "", password: "" });
+  const [user, setUser] = useState({
+    username: "",
+    password: "",
+    role: "STUDENT",
+  });
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
@@ -33,6 +37,15 @@ export default function Signup() {
         value={user.password}
         onChange={(e) => setUser({ ...user, password: e.target.value })}
       />
+      <select
+        id="wd-role"
+        aria-label="Role"
+        value={user.role}
+        onChange={(e) => setUser({ ...user, role: e.target.value })}
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       <button type="button" onClick={signup} id="wd-signup-btn">
         Sign up
       </button>{" "}

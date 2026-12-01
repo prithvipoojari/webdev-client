@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { FaCheck, FaPencilAlt, FaUserCircle } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import * as client from "../../../account/client";
+import { useAccountContext } from "../../../account/AccountContext";
 export default function PeopleDetails({
   uid,
   onClose,
@@ -12,7 +13,15 @@ export default function PeopleDetails({
 }) {
   const [user, setUser] = useState<any>({});
   const [name, setName] = useState("");
-  const [editing, setEditing] = useState(false);
+  const [isEditing, setEditing] = useState(false);
+  const { currentUser } = useAccountContext();
+  const canEdit = currentUser?.role === "FACULTY" || currentUser?.role === "ADMIN";
+  const editing = canEdit && isEditing;
+
+  const startEditing = () => {
+    setName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
+    setEditing(true);
+  };
   const fetchUser = async () => {
     if (!uid) return;
     const user = await client.findUserById(uid);
@@ -50,12 +59,9 @@ export default function PeopleDetails({
       </div>
       <hr />
       <div className="text-lg text-red-700">
-        {!editing && (
+        {canEdit && !editing && (
           <FaPencilAlt
-            onClick={() => {
-              setName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
-              setEditing(true);
-            }}
+            onClick={startEditing}
             className="wd-edit float-end mt-1"
           />
         )}
@@ -65,10 +71,7 @@ export default function PeopleDetails({
         {!editing && (
           <div
             className="wd-name"
-            onClick={() => {
-              setName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
-              setEditing(true);
-            }}
+            onClick={canEdit ? startEditing : undefined}
           >
             {user.firstName} {user.lastName}
           </div>
@@ -136,13 +139,15 @@ export default function PeopleDetails({
           </select>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => deleteUser(uid)}
-        className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
-      >
-        Delete
-      </button>
+      {canEdit && (
+        <button
+          type="button"
+          onClick={() => deleteUser(uid)}
+          className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
+        >
+          Delete
+        </button>
+      )}
       <button
         type="button"
         onClick={onClose}

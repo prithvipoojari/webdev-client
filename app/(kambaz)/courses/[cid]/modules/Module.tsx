@@ -4,12 +4,14 @@ import { type CourseModule } from "../../../store/modulesStore";
 
 export default function Module({
   module,
+  canEdit,
   deleteModule,
   editModule,
   updateModule,
   saveModule,
 }: {
   module: CourseModule;
+  canEdit: boolean;
   deleteModule: (moduleId: string) => void;
   editModule: (moduleId: string) => void;
   updateModule: (module: CourseModule) => void;
@@ -19,7 +21,7 @@ export default function Module({
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
       <div className="wd-title flex items-center justify-between bg-neutral-200 p-3 ps-2">
         <span>
-          {module.editing ? (
+          {canEdit && module.editing ? (
             <input
               className="w-1/2 rounded border border-neutral-300 px-2 py-1 text-base"
               defaultValue={module.name}
@@ -36,6 +38,7 @@ export default function Module({
         </span>
         <ModuleControlButtons
           moduleId={module._id}
+          canEdit={canEdit}
           deleteModule={deleteModule}
           editModule={editModule}
         />
