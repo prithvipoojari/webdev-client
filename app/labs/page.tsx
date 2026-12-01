@@ -35,7 +35,7 @@ export default function Labs() {
           </a>
         </li>
         <li>
-          <a href="https://webdev-server-88zt.onrender.com" target="_blank" rel="noreferrer">
+          <a href="https://webdev-server-a6-k1gm.onrender.com" target="_blank" rel="noreferrer">
             Render server
           </a>
         </li>

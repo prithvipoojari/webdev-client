@@ -1,13 +1,13 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { redirect, useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
+import { useCoursesStore, type Course } from "../../store/coursesStore";
 import { useAccountContext } from "../../account/AccountContext";
-import { useEnrollmentsStore } from "../../store/enrollmentsStore";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -20,13 +20,19 @@ export default function CoursesLayout({
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const [myCourses, setMyCourses] = useState<Course[] | null>(null);
+  const fetchMyCourses = async () => {
+    setMyCourses(await client.findMyCourses());
+  };
+  useEffect(() => {
+    if (currentUser) {
+      fetchMyCourses();
+    }
+  }, [currentUser]);
   const isEnrolled =
     !!currentUser &&
-    enrollments.some(
-      (e) => e.user === currentUser._id && e.course === courseId,
-    );
-  if (currentUser && !isEnrolled) {
+    !!myCourses?.some((c) => c._id === courseId);
+  if (currentUser && myCourses && !isEnrolled) {
     redirect("/dashboard");
   }
 
