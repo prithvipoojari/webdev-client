@@ -17,7 +17,6 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
   const [myCourses, setMyCourses] = useState<Course[] | null>(null);
@@ -35,6 +34,9 @@ export default function CoursesLayout({
   if (currentUser && myCourses && !isEnrolled) {
     redirect("/dashboard");
   }
+  const course =
+    courses.find((c) => c._id === courseId) ??
+    myCourses?.find((c) => c._id === courseId);
 
   return (
     <div id="wd-courses">

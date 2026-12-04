@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { FaRocket } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
+import { formatQuizDate, parseQuizDate } from "./dates";
 import type { Quiz } from "./types";
 
 export type QuizSort = "name" | "dueDate" | "availableDate";
@@ -26,26 +27,12 @@ const sortOptions: { field: QuizSort; label: string }[] = [
 ];
 
 const menuItemClass = "block w-full px-3 py-2 text-left text-sm text-neutral-800 no-underline hover:bg-neutral-100 focus-visible:bg-neutral-100 disabled:cursor-wait disabled:text-neutral-400";
-const monthAndDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-
-function parseDate(value?: string | null) {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatQuizDate(date: Date) {
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const minuteSuffix = minutes ? `:${String(minutes).padStart(2, "0")}` : "";
-  return `${monthAndDay.format(date)} at ${hours % 12 || 12}${minuteSuffix}${hours < 12 ? "am" : "pm"}`;
-}
 
 function getAvailability(quiz: Quiz, now: number) {
-  const until = parseDate(quiz.untilDate);
+  const until = parseQuizDate(quiz.untilDate);
   if (until && now > until.getTime()) return "Closed";
 
-  const available = parseDate(quiz.availableDate);
+  const available = parseQuizDate(quiz.availableDate);
   if (available && now < available.getTime()) {
     return `Not available until ${formatQuizDate(available)}`;
   }
@@ -70,10 +57,10 @@ export default function QuizListItem({
   const href = `/courses/${quiz.course}/quizzes/${quiz._id}`;
   const title = quiz.title ?? "Unnamed Quiz";
   const publishAction = quiz.published ? "Unpublish" : "Publish";
-  const due = parseDate(quiz.dueDate);
+  const due = formatQuizDate(quiz.dueDate);
   const details = [
     getAvailability(quiz, now),
-    due ? `Due ${formatQuizDate(due)}` : "No due date",
+    due ? `Due ${due}` : "No due date",
     `${quiz.points} pts`,
     `${quiz.questions?.length ?? 0} Questions`,
   ].join(" | ");
