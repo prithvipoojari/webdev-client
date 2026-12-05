@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAccountContext } from "../../../../account/AccountContext";
-import { findQuizById } from "../client";
+import { hasQuizAttemptsRemaining } from "../attempts";
+import { findCurrentQuizAttempt, findQuizById } from "../client";
 import { formatQuizDate } from "../dates";
-import type { Quiz } from "../types";
+import QuizResults from "../QuizResults";
+import type { CurrentQuizAttempt, Quiz } from "../types";
 
 const primaryLinkClass = "rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white no-underline hover:bg-red-700";
 
@@ -76,14 +78,7 @@ function QuizDetailsContent({
   const title = quiz.title ?? "Unnamed Quiz";
 
   if (!canManage) {
-    return (
-      <>
-        <h1 className="mb-4 mt-0 break-words text-2xl font-semibold text-neutral-900">{title}</h1>
-        <Link id="wd-start-quiz" href={`${quizPath}/take`} prefetch={false} className={primaryLinkClass}>
-          Start Quiz
-        </Link>
-      </>
-    );
+    return <StudentQuizDetails quiz={quiz} quizPath={quizPath} title={title} />;
   }
 
   return (
@@ -105,6 +100,51 @@ function QuizDetailsContent({
         </div>
       </div>
       <QuizSummary quiz={quiz} />
+    </>
+  );
+}
+
+function StudentQuizDetails({ quiz, quizPath, title }: { quiz: Quiz; quizPath: string; title: string }) {
+  const [attempt, setAttempt] = useState<CurrentQuizAttempt | null>();
+
+  useEffect(() => {
+    let active = true;
+    findCurrentQuizAttempt(quiz._id).then(
+      (data) => {
+        if (active) setAttempt(data);
+      },
+      () => {
+        if (active) setAttempt(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [quiz._id]);
+
+  const lastAttempt = attempt?.lastAttempt;
+
+  return (
+    <>
+      <h1 className="mb-4 mt-0 break-words text-2xl font-semibold text-neutral-900">{title}</h1>
+      {attempt === undefined && <p role="status">Loading quiz attempts...</p>}
+      {attempt === null && <p role="alert">Unable to load your quiz attempts.</p>}
+      {attempt && (hasQuizAttemptsRemaining(quiz, attempt.attemptCount) ? (
+        <Link id="wd-start-quiz" href={`${quizPath}/take`} prefetch={false} className={primaryLinkClass}>
+          Start Quiz
+        </Link>
+      ) : (
+        <p id="wd-start-blocked">You have used all of your attempts.</p>
+      ))}
+      {lastAttempt && (
+        <section id="wd-last-attempt" aria-labelledby="wd-last-attempt-title" className="mt-6 space-y-3">
+          <h2 id="wd-last-attempt-title" className="m-0 text-xl font-semibold text-neutral-900">Last Attempt</h2>
+          <p id="wd-attempt-submitted" className="m-0 text-sm text-neutral-600">
+            Submitted {formatQuizDate(lastAttempt.submittedAt) ?? "-"}
+          </p>
+          <QuizResults quiz={quiz} grade={lastAttempt} />
+        </section>
+      )}
     </>
   );
 }

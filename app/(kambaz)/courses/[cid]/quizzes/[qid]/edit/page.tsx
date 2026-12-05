@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { redirect, useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { redirect, useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import { findQuizById, updateQuiz } from "../../client";
 import { fromLocalDateTime, toLocalDateTime } from "../../dates";
@@ -138,7 +138,11 @@ function QuizEditor({
           </Link>
         </>
       )}
-      {quiz && <QuizEditorForm quiz={quiz} listPath={listPath} detailsPath={detailsPath} />}
+      {quiz && (
+        <Suspense fallback={<p role="status">Loading quiz...</p>}>
+          <QuizEditorForm quiz={quiz} listPath={listPath} detailsPath={detailsPath} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -151,8 +155,9 @@ function QuizEditorForm({
   detailsPath: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [draft, setDraft] = useState(() => draftFromQuiz(quiz));
-  const [tab, setTab] = useState<EditorTab>("details");
+  const [tab, setTab] = useState<EditorTab>(() => searchParams.get("tab") === "questions" ? "questions" : "details");
   const [hasOpenQuestions, setHasOpenQuestions] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
