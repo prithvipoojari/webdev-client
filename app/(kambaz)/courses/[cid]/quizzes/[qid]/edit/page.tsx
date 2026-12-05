@@ -19,6 +19,7 @@ type EditorTab = "details" | "questions";
 const labelClass = "mb-1 block text-sm font-medium text-neutral-800";
 const inputClass = "w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900";
 const cancelClass = "rounded border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm text-neutral-800 no-underline";
+const openQuestionsError = "Update or cancel the open questions before saving.";
 
 const quizTypes: Record<Quiz["quizType"], string> = {
   GRADED_QUIZ: "Graded Quiz",
@@ -152,9 +153,11 @@ function QuizEditorForm({
   const router = useRouter();
   const [draft, setDraft] = useState(() => draftFromQuiz(quiz));
   const [tab, setTab] = useState<EditorTab>("details");
+  const [hasOpenQuestions, setHasOpenQuestions] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const isMounted = useRef(false);
+  const points = draft.questions.reduce((total, question) => total + (question.points ?? 0), 0);
 
   useEffect(() => {
     isMounted.current = true;
@@ -167,8 +170,20 @@ function QuizEditorForm({
     setDraft((current) => ({ ...current, [field]: value }));
   }
 
+  function changeQuestionEditing(hasOpen: boolean) {
+    setHasOpenQuestions(hasOpen);
+    if (!hasOpen) {
+      setError((current) => current === openQuestionsError ? "" : current);
+    }
+  }
+
   async function saveQuiz(publish: boolean) {
     if (saving) return;
+    if (hasOpenQuestions) {
+      setTab("questions");
+      setError(openQuestionsError);
+      return;
+    }
     setError("");
     const timeLimit = Number(draft.timeLimit);
     const attempts = Number(draft.howManyAttempts);
@@ -224,7 +239,7 @@ function QuizEditorForm({
       }}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3 text-sm">
-        <span id="wd-quiz-points" className="font-semibold">Points {quiz.points}</span>
+        <span id="wd-quiz-points" className="font-semibold">Points {points}</span>
         <span id="wd-quiz-publish-status" className={quiz.published ? "text-green-700" : "text-neutral-600"}>
           <span aria-hidden="true">{quiz.published ? "✅" : "🚫"}</span>{" "}
           {quiz.published ? "Published" : "Not Published"}
@@ -426,12 +441,11 @@ function QuizEditorForm({
         inert={saving}
         className="py-5"
       >
-        {tab === "questions" && (
-          <QuestionsEditor
-            questions={draft.questions}
-            onChange={(questions) => changeDraft("questions", questions)}
-          />
-        )}
+        <QuestionsEditor
+          questions={draft.questions}
+          onChange={(questions) => changeDraft("questions", questions)}
+          onEditingChange={changeQuestionEditing}
+        />
       </div>
       {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-300 pt-4">
