@@ -13,7 +13,7 @@ export default function LandingPage() {
         </p>
         <p id="wd-team" className="mb-0 mt-6 text-sm leading-relaxed">
           <strong className="block">Prithvi Manjunath Poojari</strong>
-          <span className="text-slate-700">Section CS 5610-02</span>
+          <span className="text-slate-700">Section CS 5610-09</span>
         </p>
         <Link
           id="wd-open-kambaz"

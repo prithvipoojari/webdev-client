@@ -4,7 +4,7 @@ Kambaz Quizzes is a CS 5610 final project that adds a Quizzes section to Kambaz 
 
 ## Team
 
-Prithvi Manjunath Poojari (solo), section CS 5610-02.
+Prithvi Manjunath Poojari (solo), section CS 5610-09.
 
 ## Project links
 
